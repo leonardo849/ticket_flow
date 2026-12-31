@@ -1,0 +1,51 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { verifyJwt, type AuthJwtPayload } from '../crypto/jwt.util.js';
+import { UserRepository } from '../../users/user.repository.js';
+
+export type AuthenticatedRequest = Request & { user?: AuthJwtPayload };
+
+@Injectable()
+export class JwtAuthGuard implements CanActivate {
+  constructor(private readonly userRepository: UserRepository) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    if (request.originalUrl === "/auth/login") {
+      return true
+    }
+
+    const authorization = request.headers.authorization;
+    
+    const [scheme, token, ...extra] = authorization?.trim().split(/\s+/) ?? [];
+
+    if (scheme?.toLowerCase() !== 'bearer' || !token || extra.length > 0) {
+      throw new UnauthorizedException('A valid Bearer token is required.');
+    }
+
+    try {
+      const payload = verifyJwt(token);
+
+      const user = await this.userRepository.findUserById(payload.user_id);
+
+      if (!user) {
+        throw new UnauthorizedException('User no longer exists.');
+      }
+
+      request.user = payload;
+
+      return true;
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+
+      throw new UnauthorizedException('The access token is invalid or expired.');
+    }
+  }
+}
