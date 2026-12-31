@@ -3,7 +3,6 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { UsersModule } from '../users/users.module.js';
 import { PlatformAdminsModule } from '../platform-admins/platform-admins.module.js';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 
 @Module({
   imports: [
@@ -11,7 +10,6 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
     PlatformAdminsModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard],
-  exports: [JwtAuthGuard],
+  providers: [AuthService],
 })
 export class AuthModule {}

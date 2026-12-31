@@ -16,7 +16,8 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    if (request.originalUrl === "/auth/login") {
+    console.log(request.originalUrl)
+    if ((request.originalUrl === "/auth/login" || request.originalUrl === "/auth/login/")|| (request.originalUrl == "/users"||request.originalUrl == "/users/") && request.method === "POST") {
       return true
     }
 
