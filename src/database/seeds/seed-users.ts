@@ -22,7 +22,7 @@ const passwordHash = await hashPassword(password);
 await dataSource.initialize();
 
 try {
-  const createdAdmin = await dataSource.transaction(async (manager) => {
+  const seededAdmin = await dataSource.transaction(async (manager) => {
     const users = manager.getRepository(User);
     const platformAdmins = manager.getRepository(PlatformAdmins);
 
@@ -32,13 +32,14 @@ try {
       console.log(`Seed skipped: user ${email} already exists.`);
       return undefined;
     }
-
+    const { code, codeHash } = generateVerificationCode();
     const admin = users.create({
       name: 'Admin',
       email,
       passwordHash,
       verified: false,
-      verificationExpiresAt: new Date(Date.now() + 15 * 60 * 1000)
+      verificationExpiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      code_hash: codeHash,
     });
 
     await users.save(admin);
@@ -49,18 +50,17 @@ try {
 
     await platformAdmins.save(platformAdmin);
 
-    return admin;
+    return { admin, code };
   });
-  const codes = generateVerificationCode()
-  const code = codes.code
-  if (createdAdmin) {
+ 
+  if (seededAdmin) {
     const emailService = new EmailService(new ConfigService());
     await emailService.send({
-      to: createdAdmin.email,
+      to: seededAdmin.admin.email,
       subject: 'Verify your TicketFlow email',
       html: verificationEmailTemplate({
-        name: createdAdmin.name,
-        code,
+        name: seededAdmin.admin.name,
+        code: seededAdmin.code,
       }),
     });
     console.log(`Seed complete: created platform admin and sent verification email to ${email}.`);

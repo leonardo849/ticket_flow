@@ -30,6 +30,9 @@ export class User {
   @Column({ type: 'boolean', default: false })
   verified: boolean;
 
+  @Column({ type: 'varchar', nullable: true, select: false })
+  code_hash: string|null
+
   @Column({ type: 'timestamp', nullable: true })
   verificationExpiresAt: Date | null;
   

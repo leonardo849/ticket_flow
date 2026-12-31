@@ -1,6 +1,6 @@
 import { Body, Controller, Injectable, Post } from '@nestjs/common';
 import { CreateUserDTO } from './dto/user.dto.js';
-import { UsersService } from './users.service.js';
+import { UsersService } from './services/users/users.service.js';
 
 @Controller('users')
 export class UsersController {

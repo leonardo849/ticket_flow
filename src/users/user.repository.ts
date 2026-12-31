@@ -16,7 +16,22 @@ export class UserRepository {
   }
 
   async findUserById(id: string): Promise<User | null> {
-    return this.users.findOneBy({ id });
+    return this.users.findOne({ where: { id } })
+  }
+  async findUserByIdWithVerificationCode(
+    id: string,
+  ): Promise<User | null> {
+    return this.users.findOne({
+      where: { id },
+      select: {
+        id: true,
+        code_hash: true,
+        email: true,
+        name: true,
+        verified: true,
+        verificationExpiresAt: true,
+      },
+    });
   }
 
   async createUser(user: Partial<User>): Promise<User> {
@@ -26,7 +41,7 @@ export class UserRepository {
   }
 
   async updateUser(
-    id: number,
+    id: string,
     data: Partial<User>,
   ): Promise<void> {
     await this.users.update(id, data);

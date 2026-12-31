@@ -7,8 +7,14 @@ import {
 import type { Request } from 'express';
 import { verifyJwt, type AuthJwtPayload } from '../crypto/jwt.util.js';
 import { UserRepository } from '../../users/user.repository.js';
+import { AuthenticatedRequest } from '../types/authenticated-request.js';
 
-export type AuthenticatedRequest = Request & { user?: AuthJwtPayload };
+
+const publicRoutes = [
+  { path: '/auth/login', method: 'POST' },
+  { path: '/users', method: 'POST' },
+  {path: "/auth/register", method: "POST"}
+];
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -16,9 +22,11 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    console.log(request.originalUrl)
-    if ((request.originalUrl === "/auth/login" || request.originalUrl === "/auth/login/")|| (request.originalUrl == "/users"||request.originalUrl == "/users/") && request.method === "POST") {
-      return true
+    const isPublicRoute = publicRoutes.some(
+      (route) =>(request.path === route.path ||request.path === `${route.path}/`) && request.method === route.method,
+    );
+    if (isPublicRoute) {
+      return isPublicRoute
     }
 
     const authorization = request.headers.authorization;
