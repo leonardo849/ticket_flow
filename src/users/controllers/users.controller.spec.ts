@@ -1,16 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { UsersController } from './users.controller.js';
-import { UsersService } from './services/users/users.service.js';
+import { UsersService } from '../services/users/users.service.js';
 
 describe('UsersController', () => {
   let controller: UsersController;
   let mockUsersService: {
     createUser: ReturnType<typeof vi.fn>;
+    findProfile: ReturnType<typeof vi.fn>;
   };
   beforeEach(async () => {
     mockUsersService = {
       createUser: vi.fn(),
+      findProfile: vi.fn(),
     };
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
@@ -66,4 +68,19 @@ describe('UsersController', () => {
       'Email already exists',
     );
   });
+  it('returns the profile for the authenticated user', async () => {
+    const profile = {
+      id: 'user-1',
+      name: 'Leonardo',
+      email: 'leo@example.com',
+      role: 'USER',
+    };
+    const request = { user: { user_id: 'user-1' } } as Parameters<
+      UsersController['findProfile']
+    >[0];
+    mockUsersService.findProfile.mockResolvedValue(profile);
+
+    await expect(controller.findProfile(request)).resolves.toEqual(profile);
+    expect(mockUsersService.findProfile).toHaveBeenCalledWith('user-1');
+  })
 });

@@ -1,13 +1,13 @@
 import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { UserRepository } from '../users/user.repository.js';
-import { LoginUserDTO } from './dto/auth.dto.js';
-import { comparePassword } from '../common/crypto/password.util.js';
-import {createJwt} from '../common/crypto/jwt.util.js'
-import { PlatformAdminRepository } from '../platform-admins/platform-admin.repository.js';
-import { GlobalRole } from '../common/enums/roles.enum.js';
-import { compareVerificationCode } from '../common/crypto/code.util.js';
-import { EmailService } from '../email/email.service.js';
-import {emailVerifiedTemplate} from "../email/templates/email_verified_template.js"
+import { UserRepository } from '../../users/repositories/user.repository.js';
+import { LoginUserDTO } from '../dto/auth.dto.js';
+import { comparePassword } from '../../common/crypto/password.util.js';
+import {createJwt} from '../../common/crypto/jwt.util.js'
+import { PlatformAdminRepository } from '../../platform-admins/repositories/platform-admin.repository.js';
+import { GlobalRole } from '../../common/enums/roles.enum.js';
+import { compareVerificationCode } from '../../common/crypto/code.util.js';
+import { EmailService } from '../../email/email.service.js';
+import {emailVerifiedTemplate} from "../../email/templates/email_verified_template.js"
 @Injectable()
 export class AuthService {
   constructor(

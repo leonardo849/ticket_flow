@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { verifyJwt, type AuthJwtPayload } from '../crypto/jwt.util.js';
-import { UserRepository } from '../../users/user.repository.js';
+import { UserRepository } from '../../users/repositories/user.repository.js';
 import { AuthenticatedRequest } from '../types/authenticated-request.js';
 
 

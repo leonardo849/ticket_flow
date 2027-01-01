@@ -1,14 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { AuthService } from './auth.service.js';
-import { UserRepository } from '../users/user.repository.js';
-import { PlatformAdminRepository } from '../platform-admins/platform-admin.repository.js';
-import { EmailService } from '../email/email.service.js';
+import { UserRepository } from '../../users/repositories/user.repository.js';
+import { PlatformAdminRepository } from '../../platform-admins/repositories/platform-admin.repository.js';
+import { EmailService } from '../../email/email.service.js';
 
-vi.mock('../common/crypto/code.util.js', () => ({
-  compareVerificationCode: vi.fn(),
+const { compareVerificationCodeMock } = vi.hoisted(() => ({
+  compareVerificationCodeMock: vi.fn(),
 }));
-import { compareVerificationCode } from '../common/crypto/code.util.js';
+
+vi.mock('../../common/crypto/code.util.js', () => ({
+  compareVerificationCode: compareVerificationCodeMock,
+}));
+import { compareVerificationCode } from '../../common/crypto/code.util.js';
 
 describe('AuthService', () => {
   let service: AuthService;
